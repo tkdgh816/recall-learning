@@ -1,0 +1,9 @@
+phase,run,clients,jvmCpuMs,heapBeforeMiB,heapAfterMiB
+idle,0,10,8250.0,84,82
+idle,0,50,14796.875,95,166
+idle,0,100,18296.875,187,218
+active,1,10,4375.0,220,100
+active,2,10,2515.625,102,127
+active,3,10,2187.5,129,154
+active,4,10,2171.875,156,180
+active,5,10,2421.875,182,206

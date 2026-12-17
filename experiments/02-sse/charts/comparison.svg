@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" role="img">
+<title>변경 시작부터 최신 값 확인까지 P95</title>
+<rect width="900" height="320" rx="16" fill="#f5f7fa"/>
+<g font-family="Pretendard, Malgun Gothic, sans-serif" fill="#102d49">
+<text x="34" y="47" font-size="24" font-weight="700">변경 시작부터 최신 값 확인까지 P95</text>
+<g transform="translate(0 86)">
+<text x="34" y="12" font-size="18">5초 폴링</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="459.00" height="27" rx="5" fill="#526b83"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">4774 ms</text>
+</g>
+<g transform="translate(0 144)">
+<text x="34" y="12" font-size="18">1초 폴링</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="94.46" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">982 ms</text>
+</g>
+<g transform="translate(0 202)">
+<text x="34" y="12" font-size="18">SSE + 재조회</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="8.48" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">88.2 ms</text>
+</g>
+<text x="34" y="292" font-size="16" fill="#486177">방식별 450건 · 10명 × 변경 9회 × 5라운드 · 저장 처리 시간 포함</text>
+</g></svg>

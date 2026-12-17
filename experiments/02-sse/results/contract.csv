@@ -1,0 +1,9 @@
+case,value
+eventCount,7
+rollbackSignals,0
+foreignSignals,0
+outsiderStatus,403
+recovered,5
+expiredStatus,401
+renewedSignals,1
+retained,0

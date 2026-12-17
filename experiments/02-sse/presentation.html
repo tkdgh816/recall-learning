@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · 실시간 모임 변경 전달</title>
+<style>
+:root{font-family:Pretendard,"Malgun Gothic",sans-serif;color:#112d47;background:#e9eff3;font-size:clamp(15px,1.75vw,28px);word-break:keep-all;line-height:1.62}
+*{box-sizing:border-box}body{margin:0}main{max-width:1500px;margin:auto}
+section{padding:5vw;min-height:95vh;background:white;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #cddce4}
+small,nav{font-size:.68rem;letter-spacing:.05em;font-weight:700}small{color:#087c70}h1,h2{line-height:1.32;letter-spacing:-.045em;margin:.55em 0;font-size:2.2rem}h2{font-size:1.72rem}p{margin:.55em 0}
+.hero{background:#102e48;color:#fff}.hero small,.hero b{color:#69e0c5}b{display:block;font-size:2.85rem;line-height:1.35;margin-top:.4em;letter-spacing:-.045em}em{font-style:normal;color:#b5cad7;font-size:.83rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.row div{border-top:2px solid #127668;padding-top:.8em}
+img{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:left;margin:.5em 0}
+nav{display:flex;gap:1.4em;position:sticky;bottom:0;background:#102e48;color:white;padding:.8em 5vw;align-items:center}
+a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-child{margin-left:auto}
+@media(max-width:740px){.row{grid-template-columns:1fr}b{font-size:2.1rem}nav{gap:.75em}section{min-height:85vh}}
+@page{size:landscape;margin:0}
+@media print{html{font-size:17pt;background:white}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{min-height:99vh;padding:4vw;break-after:page}section:last-child{break-after:auto}nav{display:none}}
+</style></head><body><main>
+<section class="hero" id="problem"><small>RECALL LEARNING　 /　 02　 /　 01</small>
+<h1>실시간 모임 변경 전달</h1><p>스터디장이 안건을 정하거나 토론 결과를 바꾸면 다른 구성원이 새로고침해야 한다. 주기적으로 조회하면 변경이 없는 시간에도 요청이 쌓인다.</p><b>6,000회 → 100회</b><em>100명이 60초 동안 보낸 1초 폴링 요청과 SSE 최초 연결</em></section>
+<section id="design"><small>02　 /　 실험 설계</small><h2>어떻게 비교했을까?</h2>
+<p>변경 트랜잭션이 커밋된 뒤에만 SSE 신호를 보내고 기존 API에서 최신 값을 읽는다. 끊겼다가 다시 연결되면 한 번 더 조회한다. 10개 구독이 DB 연결 10개를 계속 점유하는 문제를 발견해 요청 범위의 영속성 컨텍스트 유지를 해제했다.</p><div class="row"><p><b>0개</b>100명 구독 직후 DB 연결</p><p><b>5 / 5</b>재접속 후 상태 복구</p></div></section>
+<section id="results"><small>03　 /　 관찰 결과</small><h2>모임 변경부터 최신 값 확인까지 P95가 1초 폴링 982ms에서 SSE 88.2ms로 줄었다.</h2>
+<img src="charts/comparison.svg" alt="변경 시작부터 최신 값 확인까지 P95"></section>
+<section id="limits"><small>04　 /　 해석과 한계</small><p>100명이 1분 동안 기다릴 때 1초 폴링은 6,000건, 5초 폴링은 1,200건, SSE는 최초 100건이었다. 스트림은 연결이 유지되는 동안에도 3초 간격으로 하트비트를 보냈다.</p><h2>재접속 중에 빠진 알림은 어떻게 처리했나요?</h2><p>알림에는 모임 식별자와 변경 종류만 넣었다. 재구독 때 현재 값을 다시 조회해 5회 모두 최신 상태와 일치했다. 단일 서버의 메모리 구독 방식이어서 전체 이벤트 이력이나 여러 서버 간 전달은 보장하지 않는다.</p>
+<small>로컬 main 3d06d46　 /　 실험 7627217, 재시작 검증 ac96073　 /　 합성 데이터</small></section></main>
+<nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
+<script>
+const sections=[...document.querySelectorAll('section')]
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key)) return
+ e.preventDefault()
+ const i=sections.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2)
+ const step=['ArrowRight','PageDown'].includes(e.key)?1:-1
+ sections[Math.max(0,Math.min(i+step,sections.length-1))].scrollIntoView()
+})
+</script></body></html>
