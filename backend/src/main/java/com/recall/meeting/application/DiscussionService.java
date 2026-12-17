@@ -65,12 +65,15 @@ public class DiscussionService {
     private final LearningStatReader learningStatReader;
     private final ReviewScheduleWriter reviewScheduleWriter;
     private final MeetingVersionLock meetingVersionLock;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final Clock clock;
 
     public DiscussionService(MeetingRepository meetingRepository, MeetingQuestionRepository meetingQuestionRepository,
             AgendaItemRepository agendaItemRepository, StudyAccessReader studyAccessReader,
             QuestionReader questionReader, QuestionWriter questionWriter, LearningStatReader learningStatReader,
-            ReviewScheduleWriter reviewScheduleWriter, MeetingVersionLock meetingVersionLock, Clock clock) {
+            ReviewScheduleWriter reviewScheduleWriter, MeetingVersionLock meetingVersionLock, Clock clock,
+            org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.meetingRepository = meetingRepository;
         this.meetingQuestionRepository = meetingQuestionRepository;
         this.agendaItemRepository = agendaItemRepository;
@@ -174,6 +177,7 @@ public class DiscussionService {
                 item.refreshSnapshot(info.firstAttempts(), rate, info.confidentWrong(), reasons);
             }
         }
+        events.publishEvent(MeetingEvent.of(meeting, MeetingEvent.Kind.AGENDA_CONFIRMED));
         return agendaResponses(meeting, rangeIds);
     }
 
@@ -215,6 +219,7 @@ public class DiscussionService {
             questionWriter.changeCriterion(questionId, target);
         }
         item.recordResult(request.conclusion(), original, changed ? target : null);
+        events.publishEvent(MeetingEvent.of(meeting, MeetingEvent.Kind.DISCUSSION_RESULT_SAVED));
         return new AgendaResultResponse(questionId, request.conclusion(), changed, target);
     }
 
@@ -259,6 +264,7 @@ public class DiscussionService {
             int affected = reviewScheduleWriter.pullForwardReview(meeting.getStudyId(), item.getQuestionId(), latest);
             rescheduled.add(new CompleteMeetingResponse.Rescheduled(item.getQuestionId(), affected));
         }
+        events.publishEvent(MeetingEvent.of(meeting, MeetingEvent.Kind.MEETING_COMPLETED));
         return new CompleteMeetingResponse(meeting.getId(), meeting.getStatus(),
                 now.atZone(ClockConfig.SERVICE_ZONE).toOffsetDateTime(), rescheduled);
     }

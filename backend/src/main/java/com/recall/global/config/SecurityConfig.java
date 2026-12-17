@@ -62,6 +62,11 @@ public class SecurityConfig {
                     if (localProfile) {
                         authorize.requestMatchers("/dev/**").permitAll();
                     }
+                    // 인증이 끝난 SSE 요청의 비동기 종료 디스패치만 허용한다.
+                    authorize.requestMatchers(request ->
+                            request.getDispatcherType() == jakarta.servlet.DispatcherType.ASYNC
+                            && request.getAttribute("accessExpiresAt") != null
+                            && request.getRequestURI().matches("/api/studies/[0-9]+/events")).permitAll();
                     authorize.anyRequest().authenticated();
                 })
                 .oauth2Login(oauth2 -> oauth2

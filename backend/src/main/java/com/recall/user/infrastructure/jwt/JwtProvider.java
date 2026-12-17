@@ -70,9 +70,16 @@ public class JwtProvider implements AccessTokenIssuer {
      * @throws BusinessException 만료면 {@code TOKEN_EXPIRED}, 서명·형식이 틀리면 {@code INVALID_TOKEN}
      */
     public Long parseUserId(String token) {
+        return verified(token).id();
+    }
+
+    public record Verified(long id, Instant expiresAt) {}
+
+    public Verified verified(String token) {
         try {
-            String subject = parser.parseSignedClaims(token).getPayload().getSubject();
-            return Long.valueOf(subject);
+            var claims = parser.parseSignedClaims(token).getPayload();
+            if (claims.getExpiration() == null) throw new IllegalArgumentException();
+            return new Verified(Long.parseLong(claims.getSubject()), claims.getExpiration().toInstant());
         } catch (ExpiredJwtException e) {
             throw new BusinessException(UserErrorCode.TOKEN_EXPIRED);
         } catch (JwtException | IllegalArgumentException e) {

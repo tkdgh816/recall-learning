@@ -75,6 +75,7 @@ public class MeetingService {
     private final UserProfileReader userProfileReader;
     private final EntityManager entityManager;
     private final MeetingVersionLock meetingVersionLock;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final Clock clock;
     private final TransactionTemplate tx;
     private final TransactionTemplate updateTx;
@@ -83,7 +84,9 @@ public class MeetingService {
             AgendaItemRepository agendaItemRepository,
             StudyAccessReader studyAccessReader, QuestionReader questionReader, ProblemSetWriter problemSetWriter,
             LearningStatReader learningStatReader, UserProfileReader userProfileReader, EntityManager entityManager,
-            MeetingVersionLock meetingVersionLock, Clock clock, PlatformTransactionManager transactionManager) {
+            MeetingVersionLock meetingVersionLock, Clock clock, PlatformTransactionManager transactionManager,
+            org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.meetingRepository = meetingRepository;
         this.meetingQuestionRepository = meetingQuestionRepository;
         this.agendaItemRepository = agendaItemRepository;
@@ -122,6 +125,7 @@ public class MeetingService {
             Meeting meeting = meetingRepository.save(Meeting.create(studyId, request.title(), request.meetingDate()));
             markInUseBeforeRange(problemSetIds(questions));
             saveRange(meeting, request.questionIds());
+            events.publishEvent(MeetingEvent.of(meeting, MeetingEvent.Kind.MEETING_CREATED));
             return toResponse(meeting, questions);
         }));
     }
@@ -214,6 +218,8 @@ public class MeetingService {
             if (request.title() != null) {
                 meeting.changeTitle(request.title());
             }
+            if (dateChanged || request.title() != null) events.publishEvent(MeetingEvent.of(meeting, MeetingEvent.Kind.MEETING_UPDATED));
+            if (rangeChanged) events.publishEvent(MeetingEvent.of(meeting, MeetingEvent.Kind.RANGE_CHANGED));
             if (!rangeChanged) {
                 return toResponse(meeting, questionReader.getQuestions(currentIds));
             }
