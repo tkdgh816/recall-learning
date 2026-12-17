@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="378" viewBox="0 0 900 378" role="img">
+<title>날짜 이동 후 검증을 통과한 시점 수</title>
+<rect width="900" height="378" rx="16" fill="#f5f7fa"/>
+<g font-family="Pretendard, Malgun Gothic, sans-serif" fill="#102d49">
+<text x="34" y="47" font-size="24" font-weight="700">날짜 이동 후 검증을 통과한 시점 수</text>
+<g transform="translate(0 86)">
+<text x="34" y="12" font-size="18">공통 시각 · 액세스</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="91.80" height="27" rx="5" fill="#526b83"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">1 / 5</text>
+</g>
+<g transform="translate(0 144)">
+<text x="34" y="12" font-size="18">공통 시각 · 갱신</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="183.60" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">2 / 5</text>
+</g>
+<g transform="translate(0 202)">
+<text x="34" y="12" font-size="18">분리 · 액세스</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="459.00" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">5 / 5</text>
+</g>
+<g transform="translate(0 260)">
+<text x="34" y="12" font-size="18">분리 · 갱신</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="459.00" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">5 / 5</text>
+</g>
+<text x="34" y="350" font-size="16" fill="#486177">동일한 테스트 토큰 · D+0, 3, 14, 30, 60에서 각각 검사</text>
+</g></svg>

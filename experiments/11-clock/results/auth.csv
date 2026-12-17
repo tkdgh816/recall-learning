@@ -1,0 +1,6 @@
+days,sharedJWT,sharedRefresh,splitJWT,splitRefresh
+0,true,true,true,true
+3,false,true,true,true
+14,false,false,true,true
+30,false,false,true,true
+60,false,false,true,true
