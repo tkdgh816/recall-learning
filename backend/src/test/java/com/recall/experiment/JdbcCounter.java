@@ -11,6 +11,7 @@ import org.springframework.jdbc.datasource.DelegatingDataSource;
 class JdbcCounter implements BeanPostProcessor {
     static final ThreadLocal<JdbcCounter> CURRENT = new ThreadLocal<>();
     int reads, writes, batches, adds;
+    Runnable beforeReviewWrite;
 
     @Override
     public Object postProcessAfterInitialization(Object bean, String name) {
@@ -27,6 +28,13 @@ class JdbcCounter implements BeanPostProcessor {
     private static <T> T instrument(Class<T> type, T target, String sql) {
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {
             try {
+                var active = CURRENT.get();
+                if (active != null && active.beforeReviewWrite != null
+                        && method.getName().startsWith("execute") && sql.contains("update review_state")) {
+                    var action = active.beforeReviewWrite;
+                    active.beforeReviewWrite = null;
+                    action.run();
+                }
                 var result = method.invoke(target, args);
                 var tally = CURRENT.get();
                 if (tally == null) return result;

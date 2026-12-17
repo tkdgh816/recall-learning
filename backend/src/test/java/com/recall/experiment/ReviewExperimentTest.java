@@ -27,6 +27,50 @@ class ReviewExperimentTest extends ExperimentFixture {
             "members,questions,percent,mode,rep,elapsedMs,selects,updates,batchExecutions,batchRows,allocatedKiB,affected\n");
 
     @Test
+    void sameVersionChangeBeforeUpdate() throws Exception {
+        var rows = new StringBuilder("mode,conflictDetected,meetingCompleted,version,daysUntilReview\n");
+        for(boolean bulk : new boolean[]{false,true}) {
+            prepare(2,1,today);
+            confirm();
+            result(0,null);
+            long question=questions.getFirst();
+            data.insertReviewState(leader,question,today.plusDays(7));
+            ReflectionTestUtils.setField(discussion,"originalLoop",false);
+            ReflectionTestUtils.setField(writer,"bulkComparison",bulk);
+            ReflectionTestUtils.setField(writer,"batchSize",0);
+            ReflectionTestUtils.setField(writer,"chunkSize",Integer.MAX_VALUE);
+            ReflectionTestUtils.setField(writer,"reuseOnly",false);
+            var counter=new JdbcCounter();
+            counter.beforeReviewWrite=()->{
+                var changed=java.util.concurrent.CompletableFuture.supplyAsync(()->jdbc.update(
+                        "update review_state set version=version+1 where user_id=? and question_id=?",leader,question))
+                        .orTimeout(10,java.util.concurrent.TimeUnit.SECONDS).join();
+                assertThat(changed).isOne();
+            };
+            boolean detected=false;
+            JdbcCounter.CURRENT.set(counter);
+            try {
+                discussion.complete(leader,meeting);
+            } catch(org.springframework.dao.OptimisticLockingFailureException conflict) {
+                detected=true;
+            } finally {
+                JdbcCounter.CURRENT.remove();
+                ReflectionTestUtils.setField(writer,"bulkComparison",false);
+            }
+            assertThat(counter.beforeReviewWrite).isNull();
+            var done=!meetings.findById(meeting).orElseThrow().isInProgress();
+            long version=jdbc.queryForObject("select version from review_state where question_id=?",Long.class,question);
+            long days=java.time.temporal.ChronoUnit.DAYS.between(today,data.nextReviewDate(leader,question));
+            assertThat(detected).isEqualTo(!bulk);
+            assertThat(done).isEqualTo(bulk);
+            assertThat(version).isEqualTo(bulk?2L:1L);
+            assertThat(days).isEqualTo(bulk?3L:7L);
+            rows.append((bulk?"V5":"V2")+","+detected+","+done+","+version+","+days+"\n");
+        }
+        save("conflict",rows);
+    }
+
+    @Test
     void changedDatesOnlyForActiveMembersAndSelectedQuestions() {
         prepare(5,2,today);
         var first = questions.getFirst();
