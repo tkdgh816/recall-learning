@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>08 · API 응답 크기와 gzip 비용</title>
+<style>
+:root{font-family:Pretendard,"Malgun Gothic",sans-serif;color:#112d47;background:#e9eff3;font-size:clamp(15px,1.75vw,28px);word-break:keep-all;line-height:1.62}
+*{box-sizing:border-box}body{margin:0}main{max-width:1500px;margin:auto}
+section{padding:5vw;min-height:95vh;background:white;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #cddce4}
+small,nav{font-size:.68rem;letter-spacing:.05em;font-weight:700}small{color:#087c70}h1,h2{line-height:1.32;letter-spacing:-.045em;margin:.55em 0;font-size:2.2rem}h2{font-size:1.72rem}p{margin:.55em 0}
+.hero{background:#102e48;color:#fff}.hero small,.hero b{color:#69e0c5}b{display:block;font-size:2.85rem;line-height:1.35;margin-top:.4em;letter-spacing:-.045em}em{font-style:normal;color:#b5cad7;font-size:.83rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.row div{border-top:2px solid #127668;padding-top:.8em}
+img{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:left;margin:.5em 0}
+nav{display:flex;gap:1.4em;position:sticky;bottom:0;background:#102e48;color:white;padding:.8em 5vw;align-items:center}
+a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-child{margin-left:auto}
+@media(max-width:740px){.row{grid-template-columns:1fr}b{font-size:2.1rem}nav{gap:.75em}section{min-height:85vh}}
+@page{size:landscape;margin:0}
+@media print{html{font-size:17pt;background:white}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{min-height:99vh;padding:4vw;break-after:page}section:last-child{break-after:auto}nav{display:none}}
+</style></head><body><main>
+<section class="hero" id="problem"><small>RECALL LEARNING　 /　 08　 /　 01</small>
+<h1>API 응답 크기와 gzip 비용</h1><p>질문과 답변이 많아지면서 같은 필드 이름과 한국어 문장이 반복된다. 조회 속도가 충분해도 큰 응답을 내려보내는 데 비용이 든다. 압축을 어디까지 높이는 것이 좋을까?</p><b>85.7%</b><em>gzip 5 적용 시 고정 응답 본문 감소율</em></section>
+<section id="design"><small>02　 /　 실험 설계</small><h2>어떻게 비교했을까?</h2>
+<p>실제 API 네 개를 호출한 뒤 처음 받은 JSON을 고정했다. 실제 호출에는 Spring Boot와 DB 비용이 섞인다. 고정 응답은 동일한 내용을 Nginx 다섯 조건에서 전송해 압축 자체의 차이를 확인했다.</p><div class="row"><p><b>12,055건</b>k6 응답 표본</p><p><b>0건</b>HTTP 실패</p></div></section>
+<section id="results"><small>03　 /　 관찰 결과</small><h2>gzip 5로 고정 본문 크기를 85.7% 줄였다. 9로 높여 추가로 줄인 비율은 원문 대비 약 1.0%p였다.</h2>
+<img src="charts/comparison.svg" alt="고정 응답 16종을 한 번씩 보낸 본문 합계"></section>
+<section id="limits"><small>04　 /　 해석과 한계</small><p>수준 5에서 9로 높이면 요청당 CPU 추정치는 1.154ms에서 2.182ms로 증가했다. 고정 응답 P95도 3.53ms에서 12.07ms로 늘었다. 이 데이터에서는 5를 우선 검토할 근거가 있다.</p><h2>전송량이 줄면 사용자도 그만큼 빨라지나요?</h2><p>로컬에서는 인코딩 비용이 더 뚜렷했다. 외부 회선과 모바일 환경에서의 체감 속도는 따로 측정해야 한다. 작은 응답은 Content-Length가 있어야 최소 크기 조건 적용 여부도 정확히 확인할 수 있다.</p>
+<small>로컬 main 3d06d46　 /　 실험 c7499a8　 /　 합성 데이터</small></section></main>
+<nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
+<script>
+const sections=[...document.querySelectorAll('section')]
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key)) return
+ e.preventDefault()
+ const i=sections.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2)
+ const step=['ArrowRight','PageDown'].includes(e.key)?1:-1
+ sections[Math.max(0,Math.min(i+step,sections.length-1))].scrollIntoView()
+})
+</script></body></html>

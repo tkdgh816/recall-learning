@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="436" viewBox="0 0 900 436" role="img">
+<title>고정 응답 16종을 한 번씩 보낸 본문 합계</title>
+<rect width="900" height="436" rx="16" fill="#f5f7fa"/>
+<g font-family="Pretendard, Malgun Gothic, sans-serif" fill="#102d49">
+<text x="34" y="47" font-size="24" font-weight="700">고정 응답 16종을 한 번씩 보낸 본문 합계</text>
+<g transform="translate(0 86)">
+<text x="34" y="12" font-size="18">미압축</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="459.00" height="27" rx="5" fill="#526b83"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">624,974 B</text>
+</g>
+<g transform="translate(0 144)">
+<text x="34" y="12" font-size="18">gzip 1</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="78.80" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">107,293 B</text>
+</g>
+<g transform="translate(0 202)">
+<text x="34" y="12" font-size="18">gzip 5</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="65.63" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">89,358 B</text>
+</g>
+<g transform="translate(0 260)">
+<text x="34" y="12" font-size="18">gzip 9</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="61.23" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">83,377 B</text>
+</g>
+<g transform="translate(0 318)">
+<text x="34" y="12" font-size="18">gzip 5 · 4 KiB 이상</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="71.31" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">97,098 B</text>
+</g>
+<text x="34" y="408" font-size="16" fill="#486177">헤더 제외 · 원래 JSON과 압축 해제한 바이트가 일치하는지 확인</text>
+</g></svg>
