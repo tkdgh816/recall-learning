@@ -8,6 +8,7 @@ import com.recall.user.domain.OAuthProfile;
 import com.recall.user.domain.User;
 import com.recall.user.domain.UserRepository;
 import java.time.Clock;
+import org.springframework.beans.factory.annotation.Qualifier;
 import java.time.LocalDateTime;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,7 @@ public class UserService {
     private final StudyAccessReader studyAccessReader;
     private final Clock clock;
 
-    public UserService(UserRepository userRepository, StudyAccessReader studyAccessReader, Clock clock) {
+    public UserService(UserRepository userRepository, StudyAccessReader studyAccessReader, @Qualifier("clock") Clock clock) {
         this.userRepository = userRepository;
         this.studyAccessReader = studyAccessReader;
         this.clock = clock;

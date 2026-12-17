@@ -31,6 +31,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { todayInSeoul } from '@/lib/date'
 import { useLoad } from '@/lib/useLoad'
 import { cn } from '@/lib/utils'
 
@@ -182,11 +183,6 @@ function buildPools(source: FormSource): Map<number, number[]> {
 }
 
 type DetailLoad = { kind: 'loading' } | { kind: 'error'; error: unknown } | { kind: 'loaded'; detail: ProblemSetDetail }
-
-function todayInSeoul() {
-  // en-CA 형식이 YYYY-MM-DD라 날짜 입력칸 값과 같습니다.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
-}
 
 function MeetingForm({ studyId, source }: { studyId: number; source: FormSource }) {
   const navigate = useNavigate()

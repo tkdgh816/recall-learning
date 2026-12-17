@@ -4,6 +4,7 @@ import com.recall.user.domain.Provider;
 import com.recall.user.domain.User;
 import com.recall.user.domain.UserRepository;
 import java.time.Clock;
+import org.springframework.beans.factory.annotation.Qualifier;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,7 @@ public class DevUserSeeder implements ApplicationRunner {
     private final UserRepository userRepository;
     private final Clock clock;
 
-    public DevUserSeeder(UserRepository userRepository, Clock clock) {
+    public DevUserSeeder(UserRepository userRepository, @Qualifier("clock") Clock clock) {
         this.userRepository = userRepository;
         this.clock = clock;
     }

@@ -15,6 +15,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
+import org.springframework.beans.factory.annotation.Qualifier;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Base64;
@@ -44,7 +45,7 @@ public class AuthService {
     public AuthService(UserRepository userRepository,
                        RefreshTokenRepository refreshTokenRepository,
                        AccessTokenIssuer accessTokenIssuer,
-                       Clock clock,
+                       @Qualifier("clock") Clock clock,
                        @Value("${jwt.refresh-token-validity}") Duration refreshTokenValidity) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;

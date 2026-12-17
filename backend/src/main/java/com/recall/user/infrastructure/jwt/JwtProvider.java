@@ -10,6 +10,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import org.springframework.beans.factory.annotation.Qualifier;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
@@ -37,7 +38,7 @@ public class JwtProvider implements AccessTokenIssuer {
 
     public JwtProvider(@Value("${jwt.secret}") String secret,
                        @Value("${jwt.access-token-validity}") Duration accessTokenValidity,
-                       Clock clock) {
+                       @Qualifier("clock") Clock clock) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.accessTokenValidity = accessTokenValidity;
         this.clock = clock;
