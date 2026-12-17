@@ -1,6 +1,9 @@
 package com.recall.study.presentation;
 
 import com.recall.study.application.StudyService;
+import com.recall.study.application.StudyJoinRateLimiter;
+import com.recall.global.error.ErrorResponse;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import com.recall.study.application.dto.CreateStudyRequest;
 import com.recall.study.application.dto.JoinStudyRequest;
 import com.recall.study.application.dto.StudyDetailResponse;
@@ -23,7 +26,10 @@ public class StudyController {
 
     private final StudyService studyService;
 
-    public StudyController(StudyService studyService) {
+    private final StudyJoinRateLimiter limiter;
+
+    public StudyController(StudyService studyService, StudyJoinRateLimiter limiter) {
+        this.limiter = limiter;
         this.studyService = studyService;
     }
 
@@ -33,9 +39,23 @@ public class StudyController {
         return ResponseEntity.status(HttpStatus.CREATED).body(studyService.create(userId, request));
     }
 
+    private static final class TooManyJoins extends RuntimeException {
+        final long seconds;
+        TooManyJoins(long seconds) { this.seconds = seconds; }
+    }
+
+    @ExceptionHandler(TooManyJoins.class)
+    ResponseEntity<ErrorResponse> limited(TooManyJoins error) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", Long.toString(error.seconds))
+                .body(new ErrorResponse("JOIN_RATE_LIMITED", "잠시 후 다시 시도해 주세요.", java.util.List.of()));
+    }
+
     @PostMapping("/join")
     public StudyDetailResponse join(@AuthenticationPrincipal Long userId,
             @Valid @RequestBody JoinStudyRequest request) {
+        long wait = limiter.retryAfterSeconds(userId);
+        if (wait > 0) throw new TooManyJoins(wait);
         return studyService.join(userId, request);
     }
 

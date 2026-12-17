@@ -22,6 +22,7 @@ repositories {
 
 // 의존성 추가·버전 변경은 팀 협의 대상입니다 (AGENTS.md §7, docs/DEVELOPMENT_SETUP.md §3.1).
 dependencies {
+    implementation("com.bucket4j:bucket4j_jdk17-core:8.14.0")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-security")
