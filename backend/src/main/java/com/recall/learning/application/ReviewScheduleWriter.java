@@ -36,6 +36,7 @@ public class ReviewScheduleWriter {
     private int chunkSize = Integer.MAX_VALUE;
     private int batchSize = 0;
     private boolean reuseOnly = false;
+    private boolean bulkComparison = false;
 
     /** 문제 순서대로 변경된 회원 수를 반환한다. 모든 변경은 모임 완료 트랜잭션에 참여한다. */
     @Transactional
@@ -45,6 +46,27 @@ public class ReviewScheduleWriter {
         if (questions.isEmpty()) return counts;
         var members = studyAccessReader.activeMemberIds(studyId);
         if (members.isEmpty()) return counts;
+        // V5 비교 전용. 엔티티별 이전 버전 비교가 없으므로 기본 경로에 사용하지 않는다.
+        if (bulkComparison) {
+            var rows = entityManager.createQuery("""
+                    select s.questionId, count(s) from ReviewState s
+                    where s.questionId in :questions and s.userId in :members and s.nextReviewDate > :latest
+                    group by s.questionId
+                    """, Object[].class)
+                    .setParameter("questions", questions).setParameter("members", members)
+                    .setParameter("latest", latest).getResultList();
+            rows.forEach(r -> counts.put((Long) r[0], Math.toIntExact((Long) r[1])));
+            int updated = entityManager.createQuery("""
+                    update ReviewState s set s.nextReviewDate=:latest, s.version=s.version+1,
+                    s.updatedAt=local datetime
+                    where s.questionId in :questions and s.userId in :members and s.nextReviewDate > :latest
+                    """).setParameter("questions", questions).setParameter("members", members)
+                    .setParameter("latest", latest).executeUpdate();
+            if (updated != counts.values().stream().mapToInt(Integer::intValue).sum()) {
+                throw new IllegalStateException("공동 복습 대상 변경");
+            }
+            return counts;
+        }
         if (batchSize > 0) entityManager.unwrap(org.hibernate.Session.class).setJdbcBatchSize(batchSize);
 
         for (int start = 0; start < questions.size();) {

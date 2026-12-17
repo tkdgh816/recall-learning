@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -27,9 +27,32 @@ class ReviewExperimentTest extends ExperimentFixture {
             "members,questions,percent,mode,rep,elapsedMs,selects,updates,batchExecutions,batchRows,allocatedKiB,affected\n");
 
     @Test
+    void changedDatesOnlyForActiveMembersAndSelectedQuestions() {
+        prepare(5,2,today);
+        var first = questions.getFirst();
+        var second = questions.getLast();
+        jdbc.update("update study_member set status='LEFT',active_flag=null where study_id=? and user_id=?",
+                study,users.get(3));
+        for (int i=0;i<4;i++) {
+            data.insertReviewState(users.get(i),first,today.plusDays(new int[]{1,3,7,7}[i]));
+            data.insertReviewState(users.get(i),second,today.plusDays(7));
+        }
+        var result = writer.pullForwardReviews(study,List.of(first),today.plusDays(3));
+        assertThat(result).containsExactly(Map.entry(first,1));
+        for(int i=0;i<4;i++){
+            assertThat(data.nextReviewDate(users.get(i),first)).isEqualTo(today.plusDays(new int[]{1,3,3,7}[i]));
+            assertThat(data.nextReviewDate(users.get(i),second)).isEqualTo(today.plusDays(7));
+        }
+        assertThat(jdbc.queryForObject("select count(*) from review_state where user_id=?",Long.class,users.get(4))).isZero();
+    }
+
+    final boolean stress = "stress".equals(System.getenv("REVIEW_RUN"));
+    final StringBuilder resources = new StringBuilder("members,questions,mode,rep,heapStartKiB,heapPeakKiB,gcCount,gcMs\n");
+
+    @Test
     void benchmark() throws Exception {
         boolean full = "full".equals(System.getenv("REVIEW_RUN"));
-        for (int[] shape : full ? new int[][]{{5,5,5},{20,30,30},{50,100,3},{100,200,1}}
+        for (int[] shape : stress ? new int[][]{{20,30,5},{100,200,1},{500,200,1}} : full ? new int[][]{{5,5,5},{20,30,30},{50,100,3},{100,200,1}}
                 : new int[][]{{5,5,1}}) {
             int m = shape[0], q = shape[1];
             prepare(m, q, today);
@@ -44,14 +67,17 @@ class ReviewExperimentTest extends ExperimentFixture {
                     select sm.user_id,mq.question_id,2,?,false,0,now(6),now(6)
                     from study_member sm cross join meeting_question mq where sm.study_id=? and mq.meeting_id=?
                     """,today,study,meeting);
-            for (int pct : m == 20 ? new int[]{50,0,25,100} : new int[]{50}) {
+            for (int pct : !stress && m == 20 ? new int[]{50,0,25,100} : new int[]{50}) {
                 int reps = pct == 50 ? shape[2] : 3;
                 for (int i = m <= 20 ? -1 : 0; i < reps; i++) {
                     var modes = new ArrayList<>(List.of("V0","V1","V2","B30","C10"));
                     if (m == 20 && pct == 50 || m == 50) modes.addAll(List.of("B10","B50","B100","C25","C50"));
+                    if (stress) modes = new ArrayList<>(m == 500 ? List.of("C10","V5")
+                            : List.of("V0","V2","B100","C10","V5"));
                     Collections.shuffle(modes, new Random(4321 + i));
                     for (String mode : modes) run(mode,m,q,pct,i);
-                    save("review",csv);
+                    save(stress ? "stress" : "review",csv);
+                    if (stress) save("resources",resources);
                 }
             }
         }
@@ -70,6 +96,21 @@ class ReviewExperimentTest extends ExperimentFixture {
                 : mode.equals("V1") ? 1 : Integer.MAX_VALUE);
         ReflectionTestUtils.setField(writer,"batchSize",mode.startsWith("B") ? Integer.parseInt(mode.substring(1))
                 : mode.startsWith("C") ? 30 : 0);
+        ReflectionTestUtils.setField(writer,"bulkComparison",mode.equals("V5"));
+        var heap=ManagementFactory.getMemoryMXBean();
+        var gcs=ManagementFactory.getGarbageCollectorMXBeans();
+        long gcCount=gcs.stream().mapToLong(g->g.getCollectionCount()).sum();
+        long gcTime=gcs.stream().mapToLong(g->g.getCollectionTime()).sum();
+        long initial=heap.getHeapMemoryUsage().getUsed();
+        var peak=new AtomicLong(initial);
+        Thread sampler = stress ? Thread.ofPlatform().daemon().start(()->{
+            try {
+                while(!Thread.currentThread().isInterrupted()) {
+                    peak.accumulateAndGet(heap.getHeapMemoryUsage().getUsed(), Math::max);
+                    Thread.sleep(5);
+                }
+            } catch(InterruptedException done) { Thread.currentThread().interrupt(); }
+        }) : null;
         var counter = new JdbcCounter();
         JdbcCounter.CURRENT.set(counter);
         long allocated = bean.getCurrentThreadAllocatedBytes();
@@ -78,6 +119,14 @@ class ReviewExperimentTest extends ExperimentFixture {
         long us = (System.nanoTime()-start)/1000;
         long kib = (bean.getCurrentThreadAllocatedBytes()-allocated)/1024;
         JdbcCounter.CURRENT.remove();
+        if (sampler != null) {
+            sampler.interrupt();
+            peak.accumulateAndGet(heap.getHeapMemoryUsage().getUsed(),Math::max);
+            long count=gcs.stream().mapToLong(g->g.getCollectionCount()).sum()-gcCount;
+            long time=gcs.stream().mapToLong(g->g.getCollectionTime()).sum()-gcTime;
+            if(rep>=0) resources.append(m+","+q+","+mode+","+rep+","+initial/1024+","+peak.get()/1024+","
+                    +count+","+time+"\n");
+        }
         assertThat(counter.reads).isPositive();
         assertThat(result.rescheduled()).hasSize(q);
         for (int j = 0; j < q; j++) {
