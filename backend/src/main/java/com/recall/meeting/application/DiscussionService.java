@@ -64,6 +64,7 @@ public class DiscussionService {
     private final QuestionWriter questionWriter;
     private final LearningStatReader learningStatReader;
     private final ReviewScheduleWriter reviewScheduleWriter;
+    private boolean originalLoop = false;
     private final MeetingVersionLock meetingVersionLock;
     private final Clock clock;
 
@@ -254,9 +255,13 @@ public class DiscussionService {
 
         meeting.complete(now);
         LocalDate latest = now.toLocalDate().plusDays(REVIEW_PULL_FORWARD_DAYS);
+        var counts = originalLoop ? null : reviewScheduleWriter.pullForwardReviews(meeting.getStudyId(),
+                items.stream().map(AgendaItem::getQuestionId).toList(), latest);
         List<CompleteMeetingResponse.Rescheduled> rescheduled = new ArrayList<>();
         for (AgendaItem item : items) {
-            int affected = reviewScheduleWriter.pullForwardReview(meeting.getStudyId(), item.getQuestionId(), latest);
+            int affected = originalLoop
+                    ? reviewScheduleWriter.pullForwardReview(meeting.getStudyId(), item.getQuestionId(), latest)
+                    : counts.get(item.getQuestionId());
             rescheduled.add(new CompleteMeetingResponse.Rescheduled(item.getQuestionId(), affected));
         }
         return new CompleteMeetingResponse(meeting.getId(), meeting.getStatus(),

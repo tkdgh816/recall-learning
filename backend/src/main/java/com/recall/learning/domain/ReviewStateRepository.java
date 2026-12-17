@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface ReviewStateRepository {
 
+    List<ReviewState> findByQuestionIdInAndUserIdIn(Collection<Long> questionIds, Collection<Long> userIds);
+
     ReviewState save(ReviewState reviewState);
 
     Optional<ReviewState> findByUserIdAndQuestionId(Long userId, Long questionId);

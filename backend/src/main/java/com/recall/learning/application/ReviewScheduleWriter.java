@@ -3,6 +3,10 @@ package com.recall.learning.application;
 import com.recall.learning.domain.ReviewState;
 import com.recall.learning.domain.ReviewStateRepository;
 import com.recall.study.application.StudyAccessReader;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -23,6 +27,42 @@ public class ReviewScheduleWriter {
     public ReviewScheduleWriter(ReviewStateRepository reviewStateRepository, StudyAccessReader studyAccessReader) {
         this.reviewStateRepository = reviewStateRepository;
         this.studyAccessReader = studyAccessReader;
+    }
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    // 실험에서만 ReflectionTestUtils로 대안을 선택한다.
+    private int chunkSize = Integer.MAX_VALUE;
+    private int batchSize = 0;
+    private boolean reuseOnly = false;
+
+    /** 문제 순서대로 변경된 회원 수를 반환한다. 모든 변경은 모임 완료 트랜잭션에 참여한다. */
+    @Transactional
+    public Map<Long, Integer> pullForwardReviews(Long studyId, List<Long> questions, LocalDate latest) {
+        Map<Long, Integer> counts = new LinkedHashMap<>();
+        questions.forEach(q -> counts.put(q, 0));
+        if (questions.isEmpty()) return counts;
+        var members = studyAccessReader.activeMemberIds(studyId);
+        if (members.isEmpty()) return counts;
+        if (batchSize > 0) entityManager.unwrap(org.hibernate.Session.class).setJdbcBatchSize(batchSize);
+
+        for (int start = 0; start < questions.size();) {
+            int end = start + Math.min(chunkSize, questions.size() - start);
+            var chunk = questions.subList(start, end);
+            var states = reuseOnly
+                    ? reviewStateRepository.findByQuestionIdAndUserIdIn(chunk.getFirst(), members)
+                    : reviewStateRepository.findByQuestionIdInAndUserIdIn(chunk, members);
+            for (var state : states) {
+                if (state.pullForward(latest)) counts.merge(state.getQuestionId(), 1, Integer::sum);
+            }
+            if (!reuseOnly && end < questions.size()) {
+                entityManager.flush();
+                states.forEach(entityManager::detach);
+            }
+            start = end;
+        }
+        return counts;
     }
 
     /**

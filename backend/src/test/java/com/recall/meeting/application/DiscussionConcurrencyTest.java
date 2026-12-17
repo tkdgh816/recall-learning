@@ -187,7 +187,7 @@ class DiscussionConcurrencyTest {
         doAnswer(invocation -> {
             Object result = invocation.callRealMethod();
             // 다른 스레드(다른 연결)에서 채점처럼 버전을 올리고 커밋한다. 이 트랜잭션은 아직 읽기만 해서 잠금이 없다
-            Long questionId = invocation.getArgument(1);
+            Long questionId = invocation.<java.util.List<Long>>getArgument(1).getFirst();
             ExecutorService grader = Executors.newSingleThreadExecutor();
             try {
                 grader.submit(() -> jdbcTemplate.update("UPDATE review_state SET version = version + 1 "
@@ -196,7 +196,7 @@ class DiscussionConcurrencyTest {
                 grader.shutdownNow();
             }
             return result;
-        }).when(reviewScheduleWriter).pullForwardReview(anyLong(), anyLong(), any(LocalDate.class));
+        }).when(reviewScheduleWriter).pullForwardReviews(anyLong(), org.mockito.ArgumentMatchers.anyList(), any(LocalDate.class));
 
         Throwable error = catchThrowable(() -> discussionService.complete(leaderId, meetingId));
 
