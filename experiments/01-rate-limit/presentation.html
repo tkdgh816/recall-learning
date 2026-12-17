@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · 스터디 가입 요청 제한</title>
+<style>
+:root{font-family:Pretendard,"Malgun Gothic",sans-serif;color:#112d47;background:#e9eff3;font-size:clamp(15px,1.75vw,28px);word-break:keep-all;line-height:1.62}
+*{box-sizing:border-box}body{margin:0}main{max-width:1500px;margin:auto}
+section{padding:5vw;min-height:95vh;background:white;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #cddce4}
+small,nav{font-size:.68rem;letter-spacing:.05em;font-weight:700}small{color:#087c70}h1,h2{line-height:1.32;letter-spacing:-.045em;margin:.55em 0;font-size:2.2rem}h2{font-size:1.72rem}p{margin:.55em 0}
+.hero{background:#102e48;color:#fff}.hero small,.hero b{color:#69e0c5}b{display:block;font-size:2.85rem;line-height:1.35;margin-top:.4em;letter-spacing:-.045em}em{font-style:normal;color:#b5cad7;font-size:.83rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:2rem}.row div{border-top:2px solid #127668;padding-top:.8em}
+img{display:block;width:100%;max-height:52vh;object-fit:contain;object-position:left;margin:.5em 0}
+nav{display:flex;gap:1.4em;position:sticky;bottom:0;background:#102e48;color:white;padding:.8em 5vw;align-items:center}
+a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-child{margin-left:auto}
+@media(max-width:740px){.row{grid-template-columns:1fr}b{font-size:2.1rem}nav{gap:.75em}section{min-height:85vh}}
+@page{size:landscape;margin:0}
+@media print{html{font-size:17pt;background:white}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{min-height:99vh;padding:4vw;break-after:page}section:last-child{break-after:auto}nav{display:none}}
+</style></head><body><main>
+<section class="hero" id="problem"><small>RECALL LEARNING　 /　 01　 /　 01</small>
+<h1>스터디 가입 요청 제한</h1><p>초대 코드 오입력은 재시도를 허용해야 한다. 동시에 한 계정이 짧은 시간에 반복 입력할 때 매번 가입 로직에 진입할 필요는 없다. 1분 5회라는 같은 문장이 구간 경계에서 어떤 차이를 만드는지 확인했다.</p><b>10회 → 5회</b><em>시간 구간 경계에서 허용된 가입 요청</em></section>
+<section id="design"><small>02　 /　 실험 설계</small><h2>어떻게 비교했을까?</h2>
+<p>로그인과 요청 형식 검증 뒤 사용자 ID별로 제한한다. 고정 구간과 Bucket4j의 점진 충전을 비교하고, 한도를 넘으면 HTTP 429와 Retry-After를 반환한다. 매 실험에 다른 사용자의 오타 두 번과 실제 가입 한 번을 끼워 넣었다.</p><div class="row"><p><b>10 / 10</b>정상 가입</p><p><b>0개</b>정리 후 남은 버킷</p></div></section>
+<section id="results"><small>03　 /　 관찰 결과</small><h2>60초 경계 양쪽에 5회씩 요청했을 때 고정 구간은 10회, 토큰 버킷은 5회를 허용했다.</h2>
+<img src="charts/comparison.svg" alt="같은 2초 구간에 허용된 가입 요청 수"></section>
+<section id="limits"><small>04　 /　 해석과 한계</small><p>정상 가입은 각 방식에서 10건 모두 성공했다. 유휴 계정 1만 개의 상태를 120초 뒤 회수해도 충전 주기 60초를 이미 지났기 때문에 추가 허용량이 생기지 않는다.</p><h2>실제 사용자 오차단이 없다고 말할 수 있나요?</h2><p>입력 실수 두 번 뒤 가입한 합성 시나리오 10회에서만 확인했다. 실제 정책을 정하려면 사용자별 재입력 간격과 정상 실패 분포가 필요하다. 여러 서버가 각각 제한하면 총 허용량이 늘어난다.</p>
+<small>로컬 main 3d06d46　 /　 실험 b4492e1　 /　 합성 데이터</small></section></main>
+<nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
+<script>
+const sections=[...document.querySelectorAll('section')]
+document.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.key)) return
+ e.preventDefault()
+ const i=sections.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2)
+ const step=['ArrowRight','PageDown'].includes(e.key)?1:-1
+ sections[Math.max(0,Math.min(i+step,sections.length-1))].scrollIntoView()
+})
+</script></body></html>

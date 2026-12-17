@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="378" viewBox="0 0 900 378" role="img">
+<title>같은 2초 구간에 허용된 가입 요청 수</title>
+<rect width="900" height="378" rx="16" fill="#f5f7fa"/>
+<g font-family="Pretendard, Malgun Gothic, sans-serif" fill="#102d49">
+<text x="34" y="47" font-size="24" font-weight="700">같은 2초 구간에 허용된 가입 요청 수</text>
+<g transform="translate(0 86)">
+<text x="34" y="12" font-size="18">제한 없음</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="459.00" height="27" rx="5" fill="#526b83"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">10</text>
+</g>
+<g transform="translate(0 144)">
+<text x="34" y="12" font-size="18">고정 구간</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="459.00" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">10</text>
+</g>
+<g transform="translate(0 202)">
+<text x="34" y="12" font-size="18">점진 충전</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="229.50" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">5</text>
+</g>
+<g transform="translate(0 260)">
+<text x="34" y="12" font-size="18">점진 충전 + 회수</text>
+<rect x="248" y="-9" width="459" height="27" rx="5" fill="#e4eaf0"/>
+<rect x="248" y="-9" width="229.50" height="27" rx="5" fill="#008678"/>
+<text x="854" y="12" text-anchor="end" font-size="19" font-weight="700">5</text>
+</g>
+<text x="34" y="350" font-size="16" fill="#486177">59초와 61초에 각각 5회 입력 · 같은 계정의 추가 거절 요청은 별도 집계</text>
+</g></svg>
