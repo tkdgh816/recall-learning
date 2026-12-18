@@ -7,6 +7,8 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   jpa:
+    # SSE 연결이 열린 동안 요청 단위 영속성 컨텍스트가 DB 연결을 점유하지 않도록 한다.
+    open-in-view: false
     hibernate:
       # 스키마는 Flyway 마이그레이션(src/main/resources/db/migration)으로만 만들고, JPA는 일치 여부만 확인합니다.
       ddl-auto: validate

@@ -48,7 +48,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void authenticate(HttpServletRequest request, String token) {
         try {
-            Long userId = jwtProvider.parseUserId(token);
+            var verified = jwtProvider.verified(token);
+            request.setAttribute("accessExpiresAt", verified.expiresAt());
+            Long userId = verified.id();
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(userId, null, List.of()));
             SecurityContextHolder.setContext(context);

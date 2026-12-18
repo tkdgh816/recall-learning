@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDay, todayInSeoul } from '@/lib/date'
+import { useMeetingEvents } from '@/lib/useMeetingEvents'
 import { useLoad } from '@/lib/useLoad'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +31,9 @@ interface MeetingSectionProps {
 export function MeetingSection({ studyId, isLeader, members }: MeetingSectionProps) {
   const load = useCallback(() => fetchCurrentMeeting(studyId), [studyId])
   const { state, retry } = useLoad(load)
+  useMeetingEvents(studyId, () => {
+    retry()
+  })
 
   if (state.kind === 'loading') {
     return <Loading />

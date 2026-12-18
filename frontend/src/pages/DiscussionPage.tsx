@@ -43,6 +43,7 @@ import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { formatDay, todayInSeoul } from '@/lib/date'
+import { useMeetingEvents } from '@/lib/useMeetingEvents'
 import { useLoad } from '@/lib/useLoad'
 import { cn } from '@/lib/utils'
 
@@ -92,6 +93,16 @@ type Completed = { meeting: Meeting; completion: MeetingCompletion }
 function CurrentDiscussion({ studyId, isLeader }: { studyId: number; isLeader: boolean }) {
   const load = useCallback(() => fetchCurrentMeeting(studyId), [studyId])
   const { state, retry } = useLoad(load)
+  const [pendingUpdate, setPendingUpdate] = useState(false)
+  useMeetingEvents(studyId, () => {
+    // 작성 중인 토론 내용을 자동 새로고침으로 지우지 않는다.
+    if (document.querySelector('form textarea, [role="dialog"]')) {
+      setPendingUpdate(true)
+      return
+    }
+    setPendingUpdate(false)
+    retry()
+  })
   const [completed, setCompleted] = useState<Completed | null>(null)
 
   if (completed) {
@@ -127,6 +138,8 @@ function CurrentDiscussion({ studyId, isLeader }: { studyId: number; isLeader: b
   }
   const meeting = state.data
   return (
+    <>
+    {pendingUpdate && <Button variant="outline" onClick={() => { setPendingUpdate(false); retry() }}>모임 변경 사항 불러오기</Button>}
     <Discussion
       key={meeting.id}
       studyId={studyId}
@@ -134,6 +147,7 @@ function CurrentDiscussion({ studyId, isLeader }: { studyId: number; isLeader: b
       isLeader={isLeader}
       onCompleted={(completion) => setCompleted({ meeting, completion })}
     />
+    </>
   )
 }
 
