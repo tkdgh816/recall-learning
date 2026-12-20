@@ -22,7 +22,7 @@ a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-c
 <section id="results"><small>03　 /　 관찰 결과</small><h2>모임 변경부터 최신 값 확인까지 P95가 1초 폴링 982ms에서 SSE 88.2ms로 줄었다.</h2>
 <img src="charts/comparison.svg" alt="변경 시작부터 최신 값 확인까지 P95"></section>
 <section id="limits"><small>04　 /　 해석과 한계</small><p>100명이 1분 동안 기다릴 때 1초 폴링은 6,000건, 5초 폴링은 1,200건, SSE는 최초 100건이었다. 스트림은 연결이 유지되는 동안에도 3초 간격으로 하트비트를 보냈다.</p><h2>재접속 중에 빠진 알림은 어떻게 처리했나요?</h2><p>알림에는 모임 식별자와 변경 종류만 넣었다. 재구독 때 현재 값을 다시 조회해 5회 모두 최신 상태와 일치했다. 단일 서버의 메모리 구독 방식이어서 전체 이벤트 이력이나 여러 서버 간 전달은 보장하지 않는다.</p>
-<small>로컬 main 3d06d46　 /　 실험 7627217, 재시작 검증 ac96073　 /　 합성 데이터</small></section></main>
+<small>로컬 main 3d06d46　 /　 실험 bcb2199, 재시작 검증 51fabc9　 /　 합성 데이터</small></section></main>
 <nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
 <script>
 const sections=[...document.querySelectorAll('section')]
