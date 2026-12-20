@@ -35,7 +35,7 @@ k6에서 총 12,055건을 수집했다. 지연은 http_req_duration의 최근접
 
 ## 검증 기록
 
-로컬 main 3d06d46에서 분기한 c7499a8의 코드 기준이다. Windows, JDK 21, Spring Boot 4.1.2, MySQL 8.4를 사용했다. 변경 전 전체 Gradle 테스트 465건을 별도 실행했다. 아래 수치는 해당 브랜치의 선택 테스트다.
+로컬 main 3d06d46에서 분기한 5c3b946의 코드 기준이다. Windows, JDK 21, Spring Boot 4.1.2, MySQL 8.4를 사용했다. 변경 전 전체 Gradle 테스트 465건을 별도 실행했다. 아래 수치는 해당 브랜치의 선택 테스트다.
 
 ```powershell
 # backend

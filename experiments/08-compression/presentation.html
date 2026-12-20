@@ -22,7 +22,7 @@ a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-c
 <section id="results"><small>03　 /　 관찰 결과</small><h2>gzip 5로 고정 본문 크기를 85.7% 줄였다. 9로 높여 추가로 줄인 비율은 원문 대비 약 1.0%p였다.</h2>
 <img src="charts/comparison.svg" alt="고정 응답 16종을 한 번씩 보낸 본문 합계"></section>
 <section id="limits"><small>04　 /　 해석과 한계</small><p>수준 5에서 9로 높이면 요청당 CPU 추정치는 1.154ms에서 2.182ms로 증가했다. 고정 응답 P95도 3.53ms에서 12.07ms로 늘었다. 이 데이터에서는 5를 우선 검토할 근거가 있다.</p><h2>전송량이 줄면 사용자도 그만큼 빨라지나요?</h2><p>로컬에서는 인코딩 비용이 더 뚜렷했다. 외부 회선과 모바일 환경에서의 체감 속도는 따로 측정해야 한다. 작은 응답은 Content-Length가 있어야 최소 크기 조건 적용 여부도 정확히 확인할 수 있다.</p>
-<small>로컬 main 3d06d46　 /　 실험 c7499a8　 /　 합성 데이터</small></section></main>
+<small>로컬 main 3d06d46　 /　 실험 5c3b946　 /　 합성 데이터</small></section></main>
 <nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
 <script>
 const sections=[...document.querySelectorAll('section')]
