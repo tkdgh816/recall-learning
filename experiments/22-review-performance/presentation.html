@@ -22,7 +22,7 @@ a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-c
 <section id="results"><small>03　 /　 관찰 결과</small><h2>20명과 안건 30개에서 SELECT는 64회에서 6회로, 완료 처리 중앙값은 170.56ms에서 130.04ms로 줄었다.</h2>
 <img src="charts/comparison.svg" alt="모임 완료 1건당 JDBC SELECT 실행 횟수"></section>
 <section id="limits"><small>04　 /　 해석과 한계</small><p>일괄 조회는 중앙값을 23.8% 줄였다. 10만 건 중 5만 건을 변경한 별도 실험에서는 분할 처리가 24.14초, 벌크 갱신이 0.54초였다. 속도만 보면 벌크 갱신이 매력적이다.</p><h2>한 번에 UPDATE하면 더 빨라지지 않나요?</h2><p>갱신 직전 다른 연결에서 버전을 올렸다. 일괄 조회는 충돌을 감지해 모임을 진행 중으로 유지했고, 벌크는 완료해 버렸다. 벌크는 이전 버전을 검사하지 않아 더 빨라도 기본 경로로 선택하지 않았다.</p>
-<small>로컬 main 3d06d46　 /　 실험 828c2aa, 추가 측정 28b099c　 /　 합성 데이터</small></section></main>
+<small>로컬 main 3d06d46　 /　 실험 0414d83, 추가 측정 022011d　 /　 합성 데이터</small></section></main>
 <nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
 <script>
 const sections=[...document.querySelectorAll('section')]
