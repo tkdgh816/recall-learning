@@ -33,7 +33,7 @@ main의 실제 시각을 기준으로 두고, 동일 토큰을 전역 이동 방
 
 ## 검증 기록
 
-로컬 main 3d06d46에서 분기한 e777e3d의 코드 기준이다. Windows, JDK 21, Spring Boot 4.1.2, MySQL 8.4를 사용했다. 변경 전 전체 Gradle 테스트 465건을 별도 실행했다. 아래 수치는 해당 브랜치의 선택 테스트다.
+로컬 main 3d06d46에서 분기한 bc64d94의 코드 기준이다. Windows, JDK 21, Spring Boot 4.1.2, MySQL 8.4를 사용했다. 변경 전 전체 Gradle 테스트 465건을 별도 실행했다. 아래 수치는 해당 브랜치의 선택 테스트다.
 
 ```powershell
 # backend
