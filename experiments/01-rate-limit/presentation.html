@@ -22,7 +22,7 @@ a{color:inherit;text-decoration:underline;text-underline-offset:4px}nav a:last-c
 <section id="results"><small>03　 /　 관찰 결과</small><h2>60초 경계 양쪽에 5회씩 요청했을 때 고정 구간은 10회, 토큰 버킷은 5회를 허용했다.</h2>
 <img src="charts/comparison.svg" alt="같은 2초 구간에 허용된 가입 요청 수"></section>
 <section id="limits"><small>04　 /　 해석과 한계</small><p>정상 가입은 각 방식에서 10건 모두 성공했다. 유휴 계정 1만 개의 상태를 120초 뒤 회수해도 충전 주기 60초를 이미 지났기 때문에 추가 허용량이 생기지 않는다.</p><h2>실제 사용자 오차단이 없다고 말할 수 있나요?</h2><p>입력 실수 두 번 뒤 가입한 합성 시나리오 10회에서만 확인했다. 실제 정책을 정하려면 사용자별 재입력 간격과 정상 실패 분포가 필요하다. 여러 서버가 각각 제한하면 총 허용량이 늘어난다.</p>
-<small>로컬 main 3d06d46　 /　 실험 b4492e1　 /　 합성 데이터</small></section></main>
+<small>로컬 main 3d06d46　 /　 실험 a24f26d　 /　 합성 데이터</small></section></main>
 <nav><a href="#problem">문제</a><a href="#design">설계</a><a href="#results">결과</a><a href="#limits">해석</a><a href="RESULT.md">측정 기록</a></nav>
 <script>
 const sections=[...document.querySelectorAll('section')]
